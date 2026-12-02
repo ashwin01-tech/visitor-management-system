@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VMS Pro — Smart Visitor Management System</title>
+  
+  <!-- Google Fonts & Remix Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i class="ri-shield-user-fill"></i>
+        </div>
+        <div class="brand-text">
+          <h2>VMS <span>Pro</span></h2>
+          <p>Enterprise Visitor Hub</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-label">MAIN NAVIGATION</div>
+        <button class="nav-item active" data-tab="dashboard">
+          <i class="ri-dashboard-3-line"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="register">
+          <i class="ri-user-add-line"></i>
+          <span>New Check-In</span>
+          <span class="badge badge-accent">Quick</span>
+        </button>
+        <button class="nav-item" data-tab="active">
+          <i class="ri-user-shared-line"></i>
+          <span>Active Visitors</span>
+          <span class="badge badge-success" id="active-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <i class="ri-history-line"></i>
+          <span>Visitor History</span>
+        </button>
+
+        <div class="menu-label">MANAGEMENT</div>
+        <button class="nav-item" data-tab="reports">
+          <i class="ri-bar-chart-2-line"></i>
+          <span>Analytics & Reports</span>
+        </button>
+        <button class="nav-item" data-tab="users" id="admin-users-tab">
+          <i class="ri-team-line"></i>
+          <span>Staff & Users</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="role-selector-card">
+          <div class="role-icon"><i class="ri-shield-flash-line"></i></div>
+          <div class="role-info">
+            <span class="role-label">Current Role</span>
+            <select id="role-switcher" class="role-dropdown">
+              <option value="ADMIN">System Admin</option>
+              <option value="RECEPTIONIST">Front Desk Reception</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Layout -->
+    <main class="main-wrapper">
+      <!-- Top Navbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="btn-icon" title="Toggle Sidebar">
+            <i class="ri-menu-2-line"></i>
+          </button>
+          <div class="live-clock">
+            <i class="ri-time-line"></i>
+            <span id="clock-display">00:00:00 AM</span>
+            <span class="clock-date" id="date-display">Thu, Oct 8, 2026</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="quick-search">
+            <i class="ri-search-line"></i>
+            <input type="text" id="global-search" placeholder="Search visitor name, ID, phone..." />
+          </div>
+
+          <button id="theme-toggle" class="btn-icon" title="Toggle Light/Dark Theme">
+            <i class="ri-moon-line" id="theme-icon"></i>
+          </button>
+
+          <button id="btn-quick-register" class="btn btn-primary">
+            <i class="ri-add-line"></i> Register Visitor
+          </button>
+
+          <div class="user-profile">
+            <div class="avatar" id="user-avatar">SA</div>
+            <div class="user-meta">
+              <span class="user-name" id="user-name-display">Administrator</span>
+              <span class="user-role-badge" id="user-role-badge">ADMIN</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <div class="content-container">
+        <!-- Tab 1: Dashboard View -->
+        <section id="tab-dashboard" class="tab-view active">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Reception Dashboard</h1>
+              <p class="view-subtitle">Live overview of facility security, visitor flow, and active check-ins</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btn-refresh-dashboard">
+                <i class="ri-refresh-line"></i> Refresh Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Stat Cards Grid -->
+          <div class="stats-grid">
+            <div class="stat-card card-gradient-1">
+              <div class="stat-icon"><i class="ri-group-line"></i></div>
+              <div class="stat-details">
+                <span class="stat-label">Total Visits Today</span>
+                <h3 class="stat-number" id="stat-total">0</h3>
+                <span class="stat-trend trend-up"><i class="ri-arrow-up-line"></i> +12% from yesterday</span>
+              </div>
+            </div>
+
+            <div class="stat-card card-gradient-2">
+              <div class="stat-icon"><i class="ri-user-shared-line"></i></div>
+              <div class="stat-details">
+                <span class="stat-label">Currently Inside</span>
+                <h3 class="stat-number" id="stat-active">0</h3>
+                <span class="stat-status pulse-green"><i class="ri-checkbox-blank-circle-fill"></i> Live Active</span>
+              </div>
+            </div>
+
+            <div class="stat-card card-gradient-3">
+              <div class="stat-icon"><i class="ri-timer-line"></i></div>
+              <div class="stat-details">
+                <span class="stat-label">Pending Approval</span>
+                <h3 class="stat-number" id="stat-pending">0</h3>
+                <span class="stat-trend trend-neutral">Awaiting host response</span>
+              </div>
+            </div>
+
+            <div class="stat-card card-gradient-4">
+              <div class="stat-icon"><i class="ri-user-received-line"></i></div>
+              <div class="stat-details">
+                <span class="stat-label">Checked-Out</span>
+                <h3 class="stat-number" id="stat-checkout">0</h3>
+                <span class="stat-trend trend-up"><i class="ri-check-line"></i> Completed entries</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Charts & Active Visitors Table split -->
+          <div class="dashboard-split">
+            <div class="card glass-card shadow-sm">
+              <div class="card-header">
+                <h3><i class="ri-line-chart-line"></i> Today's Visitor Traffic Flow</h3>
+                <span class="badge badge-primary">Hourly Trend</span>
+              </div>
+              <div class="card-body chart-container">
+                <canvas id="chart-hourly"></canvas>
+              </div>
+            </div>
+
+            <div class="card glass-card shadow-sm">
+              <div class="card-header">
+                <h3><i class="ri-pie-chart-2-line"></i> Visit Purposes Distribution</h3>
+                <span class="badge badge-accent">Breakdown</span>
+              </div>
+              <div class="card-body chart-container">
+                <canvas id="chart-purpose"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Active Visitors Table -->
+          <div class="card glass-card shadow-sm mt-4">
+            <div class="card-header flex-between">
+              <h3><i class="ri-user-shared-line"></i> Currently Inside Facility</h3>
+              <button class="btn btn-sm btn-outline" id="btn-view-all-active">View All Active</button>
+            </div>
+            <div class="card-body table-responsive">
+              <table class="custom-table" id="dashboard-active-table">
+                <thead>
+                  <tr>
+                    <th>Visitor ID</th>
+                    <th>Visitor Name</th>
+                    <th>Contact</th>
+                    <th>Purpose</th>
+                    <th>Host Person</th>
+                    <th>Check-In Time</th>
+                    <th>Duration</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-active-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: New Visitor Registration -->
+        <section id="tab-register" class="tab-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Register New Visitor</h1>
+              <p class="view-subtitle">Enter visitor credentials, issue digital pass, and record entry</p>
+            </div>
+          </div>
+
+          <div class="registration-layout">
+            <form id="visitor-form" class="card glass-card form-card">
+              <div class="card-header">
+                <h3><i class="ri-file-user-line"></i> Visitor Details Form</h3>
+                <span class="vms-auto-id" id="form-vms-id">ID: VMS-0004</span>
+              </div>
+
+              <div class="card-body form-grid">
+                <div class="form-group col-span-2">
+                  <label for="reg-name"><i class="ri-user-3-line"></i> Full Name *</label>
+                  <input type="text" id="reg-name" required placeholder="e.g. Rahul Sharma" />
+                </div>
+
+                <div class="form-group">
+                  <label for="reg-contact"><i class="ri-phone-line"></i> Phone / Mobile *</label>
+                  <input type="tel" id="reg-contact" required placeholder="e.g. +91 9876543210" />
+                </div>
+
+                <div class="form-group">
+                  <label for="reg-email"><i class="ri-mail-line"></i> Email Address</label>
+                  <input type="email" id="reg-email" placeholder="e.g. rahul@example.com" />
+                </div>
+
+                <div class="form-group col-span-2">
+                  <label for="reg-address"><i class="ri-map-pin-line"></i> Organization / Address</label>
+                  <input type="text" id="reg-address" placeholder="e.g. TechCorp Solutions, Bangalore" />
+                </div>
+
+                <div class="form-group">
+                  <label for="reg-purpose"><i class="ri-briefcase-line"></i> Visit Purpose *</label>
+                  <select id="reg-purpose" required>
+                    <option value="Meeting">Client Meeting</option>
+                    <option value="Interview">Job Interview</option>
+                    <option value="Vendor / Delivery">Vendor / Delivery</option>
+                    <option value="Maintenance">Maintenance & Audit</option>
+                    <option value="Personal Visit">Personal Visit</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="reg-host"><i class="ri-user-star-line"></i> Host Person / Dept *</label>
+                  <input type="text" id="reg-host" required placeholder="e.g. Mr. Rajesh (Engineering)" />
+                </div>
+
+                <div class="form-group">
+                  <label for="reg-status"><i class="ri-flag-line"></i> Entry Status *</label>
+                  <select id="reg-status" required>
+                    <option value="Checked-In">Check-In Immediately</option>
+                    <option value="Pending">Mark as Pending Approval</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="card-footer form-actions">
+                <button type="reset" class="btn btn-secondary"><i class="ri-eraser-line"></i> Clear Form</button>
+                <button type="submit" class="btn btn-primary"><i class="ri-save-line"></i> Register & Issue Pass</button>
+              </div>
+            </form>
+
+            <!-- Live Digital Badge Card Preview -->
+            <div class="badge-preview-panel">
+              <div class="card glass-card text-center">
+                <div class="card-header">
+                  <h3><i class="ri-qr-code-line"></i> Live Pass Preview</h3>
+                </div>
+                <div class="card-body">
+                  <div class="visitor-pass-card" id="badge-pass-element">
+                    <div class="pass-header">
+                      <i class="ri-shield-user-fill"></i>
+                      <h4>VISITOR PASS</h4>
+                      <span class="pass-vms-id" id="badge-vms-id">VMS-0004</span>
+                    </div>
+
+                    <div class="pass-body">
+                      <div class="pass-avatar" id="badge-avatar">RS</div>
+                      <h3 class="pass-name" id="badge-name">Rahul Sharma</h3>
+                      <p class="pass-company" id="badge-address">TechCorp Solutions</p>
+                      
+                      <div class="pass-qr-box">
+                        <canvas id="qrcode-canvas"></canvas>
+                      </div>
+
+                      <div class="pass-details-grid">
+                        <div>
+                          <span class="lbl">HOST</span>
+                          <span class="val" id="badge-host">Mr. Rajesh</span>
+                        </div>
+                        <div>
+                          <span class="lbl">PURPOSE</span>
+                          <span class="val" id="badge-purpose">Meeting</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="pass-footer">
+                      <span>Valid for Today Only</span>
+                      <span class="pass-date" id="badge-date">Oct 08, 2026</span>
+                    </div>
+                  </div>
+
+                  <button class="btn btn-success btn-block mt-3" id="btn-print-preview-pass">
+                    <i class="ri-printer-line"></i> Print Digital Badge
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Active Visitors -->
+        <section id="tab-active" class="tab-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Active Visitors</h1>
+              <p class="view-subtitle">Manage visitors currently present inside the building</p>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-header flex-between">
+              <div class="table-search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" id="active-search" placeholder="Filter active visitors..." />
+              </div>
+              <span class="badge badge-success" id="active-total-label">0 Active Visitors</span>
+            </div>
+
+            <div class="card-body table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Visitor ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Host Person</th>
+                    <th>Purpose</th>
+                    <th>Check-In Time</th>
+                    <th>Time Inside</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="active-visitors-tbody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Visitor History -->
+        <section id="tab-history" class="tab-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Visitor Log History</h1>
+              <p class="view-subtitle">Comprehensive search and audit log of all registered visits</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btn-export-csv">
+                <i class="ri-download-cloud-2-line"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="card glass-card mb-4">
+            <div class="card-body filter-bar">
+              <div class="filter-item">
+                <label>Search Query</label>
+                <input type="text" id="history-search" placeholder="Name, Phone, ID..." />
+              </div>
+              <div class="filter-item">
+                <label>Filter Status</label>
+                <select id="history-filter-status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Checked-In">Checked-In</option>
+                  <option value="Checked-Out">Checked-Out</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <label>Visit Purpose</label>
+                <select id="history-filter-purpose">
+                  <option value="ALL">All Purposes</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Interview">Interview</option>
+                  <option value="Vendor / Delivery">Vendor / Delivery</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Personal Visit">Personal Visit</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-body table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Visitor ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Purpose</th>
+                    <th>Host</th>
+                    <th>Visit Date</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-visitors-tbody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Analytics & Reports -->
+        <section id="tab-reports" class="tab-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Analytics & Reports</h1>
+              <p class="view-subtitle">Facility access insights, peak times, and compliance metrics</p>
+            </div>
+          </div>
+
+          <div class="reports-grid">
+            <div class="card glass-card">
+              <div class="card-header">
+                <h3><i class="ri-line-chart-line"></i> Weekly Visitor Volume</h3>
+              </div>
+              <div class="card-body chart-container">
+                <canvas id="chart-weekly"></canvas>
+              </div>
+            </div>
+
+            <div class="card glass-card">
+              <div class="card-header">
+                <h3><i class="ri-bar-chart-grouped-line"></i> Peak Hours Traffic</h3>
+              </div>
+              <div class="card-body chart-container">
+                <canvas id="chart-peak"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Users & Staff Management -->
+        <section id="tab-users" class="tab-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Staff & System Accounts</h1>
+              <p class="view-subtitle">Manage system users, access roles, and receptionist desks</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-staff"><i class="ri-user-add-line"></i> Add New Staff</button>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-body table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>System Permissions</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-tbody">
+                  <tr>
+                    <td>1</td>
+                    <td>System Administrator</td>
+                    <td>admin</td>
+                    <td><span class="badge badge-accent">ADMIN</span></td>
+                    <td>Full System Control & User Management</td>
+                    <td><span class="badge badge-success">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Front Desk Receptionist</td>
+                    <td>receptionist</td>
+                    <td><span class="badge badge-primary">RECEPTIONIST</span></td>
+                    <td>Visitor Registration, Check-In & Check-Out</td>
+                    <td><span class="badge badge-success">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Print Pass Modal -->
+  <div class="modal-overlay" id="badge-modal">
+    <div class="modal-content text-center">
+      <div class="modal-header">
+        <h3>Digital Visitor Pass</h3>
+        <button class="modal-close" id="modal-close-badge">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-badge-container">
+        <!-- Rendered badge -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel-badge">Close</button>
+        <button class="btn btn-primary" id="modal-print-badge"><i class="ri-printer-line"></i> Print Pass</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
