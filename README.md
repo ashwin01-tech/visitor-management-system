@@ -1,44 +1,49 @@
-# Visitor Management System (VMS Pro)
+# Visitor Management System
 
-A desktop and web-based **Visitor Management System** built with **Java 21 (Swing GUI)**, **SQLite (JDBC)**, and a **Vite + JavaScript** web companion dashboard. It digitizes visitor registration, check-in/check-out tracking, role-based access control, and audit reporting.
+A **Java Swing desktop application** backed by an embedded **SQLite (JDBC)** database for managing visitor registration, check-in/check-out tracking, staff user management, and CSV audit exports.
+
+The repository also includes a `web/` folder containing a **standalone browser prototype** built with Vite and JavaScript (`localStorage`) for UI exploration.
 
 ---
 
 ## Project Overview
 
-Traditional paper-based visitor logbooks are prone to illegible entries, data tampering, privacy leaks, and lack real-time occupancy visibility. **VMS Pro** replaces manual registers with a structured, database-backed system featuring:
+Traditional paper visitor logbooks are hard to search, offer no real-time occupancy visibility, and expose previous visitors' details. This project digitizes front-desk visitor tracking through two separate parts:
 
-- **Java Desktop Application (`src/`)**: A layered OOP application (Model, DAO, Service, UI, Util) built with Java Swing and embedded SQLite.
-- **Web Companion Dashboard (`web/`)**: A modern browser interface powered by Vite, Chart.js, and QRCode for analytics and digital visitor pass previews.
+1. **Main Desktop Application (`src/`) — Java Swing + SQLite:**  
+   The primary, database-backed application built in Java 21 using a layered architecture (`model`, `dao`, `database`, `service`, `ui`, `util`). All visitor and staff records are persisted locally in `visitor_management.db` via SQLite JDBC.
+2. **Standalone Web Prototype (`web/`) — Vite + `localStorage`:**  
+   An independent browser-based UI prototype using `localStorage`, `Chart.js`, and `qrcode`. **It is not connected to the Java backend or the SQLite database** and operates solely on in-browser storage.
 
 ---
 
-## Main Features
+## Main Features (Java Desktop Application)
 
-- **Role-Based Access Control (RBAC)**: Separate interfaces and permissions for **Admin** and **Receptionist** roles, plus a self-service **Visitor** registration view.
-- **Automated Sequential IDs**: Automatically generates unique visitor IDs in the format `VMS-XXXX`.
-- **Visitor Registration & Validation**: Validates names, 10-digit contact numbers, and email addresses using regular expressions.
-- **Check-In & Check-Out Management**: Records entry/exit timestamps, enforces valid state transitions, and tracks visit status (`Pending`, `Checked-In`, `Checked-Out`, `Rejected`).
-- **Live Active Visitors Tracking**: Displays all visitors currently inside the facility with quick check-out actions.
-- **Visitor History & Search**: Multi-field keyword search across visitor IDs, names, contacts, hosts, and statuses.
-- **Reports & CSV Export**: Generates visit statistics and exports visitor logs to `.csv` files.
-- **Staff User Management**: Allows administrators to add, update, and remove staff accounts.
-- **Web Companion Features**: Interactive analytics charts (`Chart.js`) and dynamic QR code visitor pass generation (`qrcode`).
+- **Role-Based Access Control (RBAC):** Separate login flows and dashboards for **Admin** and **Receptionist** roles, plus direct **Visitor** registration access from the login screen.
+- **Automated Sequential IDs:** Generates unique visitor IDs in the format `VMS-XXXX` (`IDGenerator`).
+- **Input Validation:** Validates names, 10-digit phone numbers (with optional `+91` or `0` prefix), emails, usernames, and passwords (`ValidationUtil`).
+- **Check-In & Check-Out Management:** Updates visitor status (`Pending`, `Approved`, `Checked-In`, `Checked-Out`, `Rejected`) with entry/exit timestamps.
+- **Current Visitors View:** Lists all visitors currently `Checked-In`.
+- **Visitor History & Search:** Searches across visitor ID, name, contact, purpose, host, status, and visit date.
+- **Staff User Management (Admin):** Add, update, and delete user accounts with duplicate-username checks.
+- **Reports & CSV Export (Admin):** Displays summary counts and exports visitor records to `.csv` files (`VisitorService.exportToCSV`).
 
 ---
 
 ## Technologies Used
 
-### Backend & Desktop Application
-- **Language**: Java 21 (JDK 21)
-- **GUI Framework**: Java Swing / AWT
-- **Database**: SQLite 3 (via `org.xerial:sqlite-jdbc` `3.43.0.0`)
-- **Build Tool**: Apache Maven (`maven-compiler-plugin`, `maven-jar-plugin`, `exec-maven-plugin`, `maven-shade-plugin`)
+### Main Desktop Application (`src/`)
+- **Language:** Java 21 (JDK 21)
+- **GUI:** Java Swing / AWT
+- **Database:** SQLite 3 (`org.xerial:sqlite-jdbc` `3.43.0.0`)
+- **Build & Packaging:** Apache Maven (`maven-compiler-plugin`, `maven-jar-plugin`, `exec-maven-plugin`, `maven-shade-plugin`)
+- **Testing:** JUnit 5 (`org.junit.jupiter:junit-jupiter`)
 
-### Web Frontend (`web/`)
-- **Build Tool**: Vite (`^8.3.0`)
-- **Languages**: HTML5, CSS3, JavaScript (ES Modules)
-- **Libraries**: Chart.js (`^4.5.1`), QRCode (`^1.5.4`)
+### Standalone Web Prototype (`web/`)
+- **Build Tool:** Vite (`^8.3.0`)
+- **Languages:** HTML5, CSS3, JavaScript (ES Modules)
+- **Libraries:** Chart.js (`^4.5.1`), QRCode (`^1.5.4`)
+- **Storage:** Browser `localStorage` only (no backend connection)
 
 ---
 
@@ -47,37 +52,36 @@ Traditional paper-based visitor logbooks are prone to illegible entries, data ta
 ```text
 VISITOR MANAGEMENT SYSTEM/
 ├── docs/
-│   └── PROJECT_DOCUMENTATION.md       # Detailed project documentation
+│   └── PROJECT_DOCUMENTATION.md       # Project documentation
 ├── src/
-│   └── main/
-│       └── java/
-│           └── com/vms/
-│               ├── Main.java          # Desktop application entry point
-│               ├── dao/               # Data Access Objects (UserDAO, VisitorDAO)
-│               ├── database/          # SQLite connection & schema initializer
-│               ├── model/             # OOP entities & interfaces (User, Admin, Receptionist, Visitor)
-│               ├── service/           # Business logic (AuthenticationService, UserService, VisitorService)
-│               ├── ui/                # Swing frames & panels (LoginFrame, Dashboards, Reports, etc.)
-│               └── util/              # Helpers (IDGenerator, ValidationUtil)
-├── web/
-│   ├── public/                        # Static web assets
-│   ├── src/                           # Frontend JS, CSS, and assets
-│   ├── index.html                     # Web dashboard entry page
-│   └── package.json                   # Frontend dependencies & scripts
-├── pom.xml                            # Maven project configuration
-├── run.bat                            # Windows launcher for backend + frontend
+│   ├── main/java/com/vms/
+│   │   ├── Main.java                  # Desktop application entry point
+│   │   ├── dao/                       # Data Access Objects (UserDAO, VisitorDAO)
+│   │   ├── database/                  # SQLite connection & schema initializer
+│   │   ├── model/                     # Entities & interfaces (User, Admin, Receptionist, Visitor)
+│   │   ├── service/                   # Business logic (AuthenticationService, UserService, VisitorService)
+│   │   ├── ui/                        # Swing frames & panels (LoginFrame, Dashboards, Reports, etc.)
+│   │   └── util/                      # Helpers (IDGenerator, ValidationUtil)
+│   └── test/java/com/vms/             # JUnit 5 unit tests
+├── web/                               # Standalone browser prototype (localStorage only)
+│   ├── public/
+│   ├── src/
+│   ├── index.html
+│   └── package.json
+├── pom.xml                            # Maven configuration
+├── run.bat                            # Windows launcher script
 ├── .gitignore                         # Git ignore rules
 └── README.md                          # Project README
 ```
 
 ---
 
-## Installation Instructions
+## Setup & Installation Instructions
 
 ### Prerequisites
 - **Java Development Kit (JDK) 21** or higher
 - **Apache Maven 3.9+**
-- **Node.js 18+** and **npm** (for the web dashboard)
+- **Node.js 18+** and **npm** *(optional, only needed if running the standalone `web/` prototype)*
 
 ### 1. Clone the Repository
 ```bash
@@ -85,13 +89,18 @@ git clone https://github.com/ashwin01-tech/visitor-management-system.git
 cd visitor-management-system
 ```
 
-### 2. Build the Java Desktop Application
+### 2. Run Unit Tests
 ```bash
-mvn package -DskipTests
+mvn test
 ```
-This builds the executable fat JAR at `target/visitor-management-system-1.0-SNAPSHOT.jar`.
 
-### 3. Install Web Frontend Dependencies
+### 3. Build the Desktop Application
+```bash
+mvn package
+```
+This produces the executable fat JAR at `target/visitor-management-system-1.0-SNAPSHOT.jar`.
+
+### 4. Install Web Prototype Dependencies *(Optional)*
 ```bash
 cd web
 npm install
@@ -100,34 +109,33 @@ cd ..
 
 ---
 
-## How to Run the Application
+## How to Run
 
-### Option A: Using the Windows Launcher (`run.bat`)
-Double-click `run.bat` or run it from Command Prompt:
-```bat
-run.bat
-```
-This builds the JAR if missing, installs npm dependencies if missing, launches both the Java Swing application and Vite dev server, and stops both cleanly when you press any key.
-
-### Option B: Run Manually
-
-**1. Run the Java Desktop App:**
+### Run the Java Swing Desktop Application (Main App)
 ```bash
 java -jar target/visitor-management-system-1.0-SNAPSHOT.jar
 ```
-*(Or using Maven: `mvn exec:java`)*
+*(Or via Maven: `mvn exec:java`)*
 
-**2. Run the Web Dashboard:**
+> **Local Demonstration Credentials (for local testing only):** On first launch, `DatabaseInitializer` creates `visitor_management.db` locally with demonstration accounts (`admin` / `admin123` for `ADMIN` and `receptionist` / `reception123` for `RECEPTIONIST`) and sample visitor records. These are intended solely for local development and demonstration.
+
+### Run the Standalone Web Prototype *(Optional)*
 ```bash
 cd web
 npm run dev
 ```
-Then open the local URL printed by Vite (typically `http://localhost:5173`).
+Open the local URL printed by Vite (typically `http://localhost:5173`). Remember that changes made in the web UI are saved only to browser `localStorage`, not to `visitor_management.db`.
 
-> **Local Demonstration Credentials (for local testing only):** On first launch, `DatabaseInitializer` automatically creates `visitor_management.db` with local demonstration accounts (`admin` / `admin123` for Admin and `receptionist` / `reception123` for Receptionist) and sample visitor records. These credentials are intended solely for local development and demonstration.
+### Windows Combined Launcher
+On Windows, `run.bat` builds the JAR if missing, installs `web/` dependencies if missing, and starts both the Java desktop app and the Vite dev server together.
 
 ---
 
 ## Screenshots
 
-*Screenshots of the Login screen, Admin Dashboard, Receptionist Dashboard, Visitor Registration, Active Visitors, and Web Analytics can be added here.*
+> *Screenshots have not been added yet. Add captures of the following screens here after running the application locally:*
+> - Login Screen (`LoginFrame`)
+> - Admin Dashboard (`AdminDashboard`)
+> - Receptionist Dashboard (`ReceptionistDashboard`)
+> - Visitor Registration & Current Visitors Panels
+> - Standalone Web Prototype (`web/`)
